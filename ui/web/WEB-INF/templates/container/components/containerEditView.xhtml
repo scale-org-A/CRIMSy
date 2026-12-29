@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Leibniz Bioactives Cloud
+Copyright 2019 Leibniz-Institut f. Pflanzenbiochemie
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <h:body>
+        <p:dialog
+            id="dlgcontainerEditId"
+            closable="false"
+            widgetVar="dlgcontainerEdit"
+            modal="true"
+            styleClass="containerEditModal"
+            header="#{containerEditBean.getDialogTitle()}"
+            width="600px">
+            <center>
+                <h:form
+                    id="editForm"
+                    style="border:1px solid #029ACF;border-radius:3px;"
+                    styleClass="containerEditFormStyle">
+                    <div id="containerEditId"
+                         styleClass="containerEdit">
+
+                        <!-- Container type: room, freezer, etc. -->
+                        <!--****************************************************************************************-->
+                        <p:row styleClass="containerFilterRow">
+                            <p:outputPanel
+                                style="margin-top: 0.5rem;"
+                                styleClass="containerEditLabel">
+                                <h:outputText value="#{msgs.container_edit_label_type}"/>
+                            </p:outputPanel>
+                        </p:row>
+
+                        <p:row styleClass="containerFilterRow">
+                            <p:outputPanel >
+                                <p:selectOneMenu
+                                    value="#{containerEditBean.containerType}"
+                                    disabled="#{!containerEditBean.isEditable()}"
+                                    styleClass="containerEditInputfield"
+                                    converter="containerTypeConverter">
+                                    <f:selectItems
+                                        var="type"
+                                        value="#{containerEditBean.getContainerTypesWithRankGreaterZero()}"
+                                        noSelectionValue="true"
+                                        itemLabel="#{type.getLocalizedName()}"/>
+                                    <p:ajax process="@this"
+                                            update="@(.containerFilterRow)"/>
+                                    <!--ajax="true"-->
+                                    <!--update="@(.containerFilterRow)"-->
+                                </p:selectOneMenu>
+                            </p:outputPanel>
+                        </p:row>
+
+                        <!-- Label Container name (aka "label") -->
+                        <!--****************************************************************************************-->
+                        <p:row>
+                            <p:outputPanel
+                                style="margin-top: 0.5rem;"
+                                styleClass="containerEditLabel">
+                                <h:outputText
+                                    value="#{msgs.container_edit_label_label}"/>
+                            </p:outputPanel>
+                        </p:row>
+                        <p:row>
+                            <p:outputPanel >
+                                <p:inputText
+                                    id="editNameInputField"
+                                    value="#{containerEditBean.containerName}"
+                                    styleClass="containerEditInputfield nameInputFieldClass">
+                                    <f:converter converterId="InputConverter" />
+                                </p:inputText>
+                            </p:outputPanel>
+                        </p:row>
+
+                        <!-- Project (autocomplete) -->
+                        <!--****************************************************************************************-->
+                        <p:row>
+                            <p:outputPanel
+                                style="margin-top: 0.5rem;"
+                                styleClass="containerEditLabel">
+                                <h:outputText
+                                    value="#{msgs.container_edit_label_project}"/>
+                            </p:outputPanel>
+                        </p:row>
+                        <p:row>
+                            <p:outputPanel >
+                                <p:autoComplete
+                                    value="#{containerEditBean.preferredProjectName}"
+                                    maxResults="10"
+                                    completeMethod="#{containerSearchMaskBean.getSimilarProjectNames}"
+                                    forceSelection="true"
+                                    styleClass="containerEditInputfield" />
+                            </p:outputPanel>
+                        </p:row>
+
+                        <!-- Location (autocomplete) -->
+                        <!--****************************************************************************************-->
+                        <p:row styleClass="containerFilterRow">
+                            <p:outputPanel
+                                style="margin-top: 0.5rem;"
+                                styleClass="containerEditLabel">
+                                <h:outputText
+                                    value="#{msgs.container_edit_label_location}"  />
+                            </p:outputPanel>
+                        </p:row>
+                        <p:row>
+                            <p:outputPanel >
+                                <p:autoComplete value="#{containerEditBean.containerLocation}"
+                                                maxResults="10"
+                                                converter="containerConverter"
+                                                forceSelection="true"
+                                                completeMethod="#{containerSearchMaskBean.getSimilarContainers}"
+                                                var="c"
+                                                itemLabel="#{c.getAutoCompleteString()}"
+                                                itemValue="#{c}"
+                                                styleClass="containerEditInputfield">
+                                </p:autoComplete>
+                            </p:outputPanel>
+                        </p:row>
+
+                        <!-- Dimension settings for containers (not rendered for rooms) -->
+                        <!--****************************************************************************************-->
+                        <h:panelGroup id="containerDimensionsId" styleClass="containerFilterRow">
+                            <ui:fragment rendered="#{containerEditBean.isDimensionVisible()}">
+                                <p:outputPanel>
+                                    <p:outputPanel  styleClass="containerEditLabel">
+                                        <h:outputText value="#{msgs.container_edit_label_size}"/>
+                                    </p:outputPanel>
+                                </p:outputPanel>
+                                <p:outputPanel  id="sizeRowId" class="outputPanelContainerEditView">
+                                    <p:outputLabel id="widthcolId" >
+                                        <strong><h:outputText value="#{msgs.container_edit_label_size_width}"/></strong><br/>
+                                        <p:inputText
+                                            disabled="#{!containerEditBean.isEditable()}"
+                                            id="width"
+                                            value="#{containerEditBean.containerWidth}"
+                                            styleClass="containerEditDimesionField">
+                                            <f:converter converterId="InputConverter" />
+                                        </p:inputText>
+                                    </p:outputLabel>
+                                    <br/>
+                                    <p:outputLabel id="heightcolId">
+                                        <!--offset="1"-->
+                                        <strong><h:outputText value="#{msgs.container_edit_label_size_height}"/></strong><br/>
+                                        <p:inputText
+                                            disabled="#{!containerEditBean.isEditable()}"
+                                            id="height"
+                                            value="#{containerEditBean.containerHeight}"
+                                            styleClass="containerEditDimesionField">
+                                            <f:converter converterId="InputConverter" />
+                                        </p:inputText>
+                                    </p:outputLabel>
+                                    <br/>
+                                    <p:outputLabel id="zerocolId">
+                                        <!--offset="2"-->
+                                        <strong><h:outputText value="#{msgs.container_edit_label_zero}"/></strong><br/>
+                                        <p:selectBooleanButton
+                                            disabled="#{not containerEditBean.editable}"
+                                            id="zero"
+                                            value="#{containerEditBean.containerZeroBased}"
+                                            onLabel="0"
+                                            offLabel="1"
+                                            title="#{msgs.container_edit_zero_tooltip}"
+                                            styleClass="containerEditDimesionField"/>
+                                    </p:outputLabel>
+                                    <br/>
+                                    <p:outputLabel id="swapcolId">
+                                        <strong><h:outputText value="#{msgs.container_edit_label_swap}"/></strong><br/>
+                                        <p:selectBooleanButton
+                                            disabled="#{!containerEditBean.isEditable()}"
+                                            id="swap"
+                                            value="#{containerEditBean.containerSwapDimensions}"
+                                            onLabel="#{msgs.container_edit_swap_cols}"
+                                            offLabel="#{msgs.container_edit_swap_rows}"
+                                            title="#{msgs.container_edit_swap_tooltip}"
+                                            styleClass="containerEditDimesionField">
+                                        </p:selectBooleanButton>
+                                    </p:outputLabel>
+                                    <br/>
+                                </p:outputPanel>
+
+                                <p:outputPanel class="outputlabelWarning">
+                                    <h3>#{msgs.container_dimensions_warning_title}</h3>
+                                    <p:outputLabel value="#{msgs.container_dimensions_warning_text}" />
+                                </p:outputPanel>
+                            </ui:fragment>
+                        </h:panelGroup>
+
+                        <!-- Only for rooms: GMO safety level and fire area -->
+                        <h:panelGroup id="containerGmoSafetyLevelId" styleClass="containerFilterRow">
+                            <ui:fragment rendered="#{containerEditBean.isGmoSafetyLevelVisible()}">
+
+
+                                <!-- GMO safety level -->
+                                <!--****************************************************************************************-->
+                                <p:row
+
+                                    styleClass="containerFilterRow">
+                                    <p:outputPanel
+                                        style="margin-top: 0.5rem;"
+                                        styleClass="containerEditLabel">
+                                        <h:outputText
+                                            value="#{msgs.container_edit_label_gmosafetylevel}"/>
+                                    </p:outputPanel>
+                                </p:row>
+
+                                <p:row
+                                    styleClass="containerFilterRow">
+                                    <p:outputPanel >
+                                        <p:selectOneMenu
+                                            value="#{containerEditBean.gmoSafetyLevel}"
+                                            styleClass="containerEditInputfield">
+                                            <f:selectItems
+                                                value="#{containerEditBean.getGmoSafetyLevels()}"/>
+                                        </p:selectOneMenu>
+                                    </p:outputPanel>
+                                </p:row>
+
+                                <!-- Fire area -->
+                                <!--****************************************************************************************-->
+                                <p:row
+                                    styleClass="containerFilterRow">
+                                    <p:outputPanel
+
+                                        styleClass="containerEditLabel">
+                                        <h:outputText
+                                            value="#{msgs.container_edit_label_firearea}"/>
+                                    </p:outputPanel>
+                                </p:row>
+
+                                <p:row
+                                    styleClass="containerFilterRow">
+                                    <p:outputPanel >
+                                        <p:inputText
+                                            value="#{containerEditBean.fireArea}"
+                                            styleClass="containerEditInputfield">
+                                            <f:converter converterId="InputConverter" />
+                                        </p:inputText>
+                                    </p:outputPanel>
+                                </p:row>
+
+                            </ui:fragment>
+                        </h:panelGroup>
+
+                        <p:row styleClass="containerEditButtonRowClass">
+                            <p:commandButton
+                                id="CancelButtonId"
+                                style="margin:0.5rem;"
+                                styleClass="containerEditButtonLeft containerEditButton ui-button-secondary"
+                                action="#{containerOverviewBean.actionCancel()}"
+                                value="#{msgs.container_button_cancel}"
+                                ajax="true"
+                                process="@this"
+                                update="@(.topLevelRowForm)"
+                                oncomplete="PF('dlgcontainerEdit').hide();"/>
+
+
+
+                            <p:commandButton
+                                id="SaveButtonId"
+                                styleClass="containerEditButton ui-button-danger"
+                                process="@form"
+                                value="#{msgs.container_button_save}"
+                                icon="fa fa-save"
+                                ajax="true"
+                                update="growlMsg @(.containerOverviewContainer) @(.topLevelRowForm) editForm"
+                                action="#{containerOverviewBean.actionTriggerContainerSave()}"
+                                oncomplete="if (args.success) PF('dlgcontainerEdit').hide();"/>
+                        </p:row>
+                    </div>
+                </h:form>
+            </center>
+        </p:dialog>
+    </h:body>
+</html>

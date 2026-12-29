@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~     Leibniz Bioactives Cloud
+  ~     Copyright 2017 Leibniz-Institut f. Pflanzenbiochemie
+  ~
+  ~     Licensed under the Apache License, Version 2.0 (the "License");
+  ~     you may not use this file except in compliance with the License.
+  ~     You may obtain a copy of the License at
+  ~
+  ~         http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~     Unless required by applicable law or agreed to in writing, software
+  ~     distributed under the License is distributed on an "AS IS" BASIS,
+  ~     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~     See the License for the specific language governing permissions and
+  ~     limitations under the License.
+  ~
+  ~
+  ~
+-->
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:o="http://omnifaces.org/ui"
+      xmlns:nwc="http://ipb-halle.de/nwc">
+    <h:body>
+        <h:form id="materialEditForm">
+            <p:panel >
+                <p:panelGrid>
+                    <p:row>
+                        <p:column >
+                            <h:outputText
+                                value="#{msgs.materialCreation_project}"/>
+                        </p:column>
+                        <p:column >
+                            <p:selectOneMenu
+                                value="#{materialBean.materialEditState.currentProjectId}"
+                                styleClass="tstProjectMenu"
+                                disabled="#{!materialBean.isProjectEditEnabled()}">
+                                <f:selectItems
+                                    value="#{materialBean.materialEditState.possibleProjects}"
+                                    var="p"
+                                    itemValue="#{p.id}"
+                                    itemLabel="#{p.toString()}"
+                                    itemDisabled="false" />
+                                <p:ajax
+                                    process="@this"
+                                    update="@form" />
+                            </p:selectOneMenu>
+                        </p:column>
+                        <p:column colspan="1"
+                                  rendered="#{materialBean.areRevisionElementsVisible()}"
+                                  styleClass="revisionChangeClass"
+                                  >
+                            <p:commandButton
+                                disabled="#{!materialBean.permission.isBackwardButtonEnabled()}"
+                                process="@form"
+                                update="@form"
+                                ajax="true"
+                                icon="pi pi-backward"
+                                action="#{materialBean.switchOneVersionBack()}"
+                                />
+                            <!--onclick="ajax:materialBean.switchOneVersionBack();"-->
+                        </p:column>
+                        <p:column colspan="3"
+                                  rendered="#{materialBean.areRevisionElementsVisible()}">
+                            <h:outputFormat
+                                value="#{msgs.materialCreation_changed}"
+                                styleClass="revisionChangeClass"
+                                rendered="#{!materialBean.historyOperation.originalMaterial}">
+                                <o:param value="#{materialBean.materialEditState.currentVersiondate}"/>
+                                <o:param value="#{nwc:formatDateWithTimezone(materialBean.materialEditState.currentVersiondate)}" />
+                            </h:outputFormat>
+                            <h:outputFormat
+                                value="#{msgs.materialCreation_created}"
+                                styleClass="revisionChangeClass"
+                                rendered="#{materialBean.historyOperation.originalMaterial}">
+                                <o:param value="#{materialBean.materialEditState.materialBeforeEdit.creationTime}" />
+                                <o:param value="#{nwc:formatDateWithTimezone(materialBean.materialEditState.materialBeforeEdit.creationTime)}" />
+                            </h:outputFormat>
+                        </p:column>
+                        <p:column colspan="1"
+                                  rendered="#{materialBean.areRevisionElementsVisible()}">
+                            <p:commandButton
+                                disabled="#{!materialBean.permission.isForwardButtonEnabled()}"
+                                process="@form"
+                                update="@form"
+                                ajax="true"
+                                action="#{materialBean.switchOneVersionForward()}"
+                                icon="pi pi-forward"
+                                />
+                        </p:column>
+
+                        <!--Cancel Button-->
+                        <!--***********************************************************-->
+                        <p:column colspan="1">
+                            <p:commandButton
+                                value="#{msgs.materialCreation_cancel}"
+                                styleClass="ui-button-secondary"
+                                action="#{navigator.navigate('material/materials')}"
+                                update="@all"
+                                process="@this"
+                                ajax="true"
+                                />
+                        </p:column>
+
+                        <!--Create button-->
+                        <!--****************************************************************-->
+                        <p:column colspan="1">
+                            <!-- The server side bean gets only access to the hidden input fields, so they must be updated before submitting their value to the server -->
+                            <p:commandButton
+                                style="width: 9rem;"
+                                styleClass="tstMaterialCreate ui-button-danger"
+                                value="#{materialBean.getCreateButtonText()}"
+                                disabled="#{!materialBean.isCreationAllowed()}"
+                                action="#{materialBean.actionSaveMaterial()}"
+                                process="@form"
+                                update="@form"
+                                ajax="false"/>
+                        </p:column>
+                    </p:row>
+
+                    <p:row
+                        rendered="#{materialBean.isValideProjectChoosen()}">
+                        <p:column colspan="0">
+                            <h:outputText
+                                value="#{msgs.materialCreation_type}"
+                                />
+                        </p:column>
+
+                        <p:column
+                            styleClass="materialTypeMenuClass">
+                            <!--Material Types SelectOneMenu-->
+                            <!--****************************************************-->
+                            <p:selectOneMenu
+                                value="#{materialBean.currentMaterialType}"
+                                styleClass="tstMaterialTypeMenu"
+                                disabled="#{materialBean.isTypeChoiseDisabled()}"
+                                >
+                                <f:selectItems
+                                    value="#{materialBean.getMaterialTypes()}"
+                                    var="types"
+                                    itemLabel="#{msgs['advanced_search_type_'.concat(types)]}"/>
+                                <p:ajax
+                                    process="@this"
+                                    update="@form" />
+                            </p:selectOneMenu>
+                        </p:column>
+
+                        <p:column colspan="1">
+                            <h:outputText
+                                value="#{materialBean.getMode()}"/>
+                        </p:column>
+                        <p:column colspan="1">
+
+                            <p:panel rendered="#{not empty materialBean.errorMessages}">
+                                <ui:repeat
+                                    value="#{materialBean.errorMessages}"
+                                    var="errorMessage"
+                                    varStatus="status">
+                                    <h:outputText value="#{errorMessage}"/>
+                                    <ui:fragment rendered="#{!status.last}">
+                                        <br />
+                                    </ui:fragment>
+                                </ui:repeat>
+                            </p:panel>
+                        </p:column>
+                    </p:row>
+
+                </p:panelGrid>
+            </p:panel>
+            <p:panel rendered="#{materialBean.isValideProjectChoosen()}" style="width: 100%">
+                <!-- Note: This tabView needs to be dynamic (= lazy loading via AJAX) because some molecular structure plugins do not load properly when they are in hidden tabs. -->
+                <p:tabView styleClass="itemEditTabView" dynamic="true" style="width: 100%">
+                    <ui:insert>
+                        <ui:include src="/WEB-INF/templates/material/components/materialNames.xhtml"/>
+                    </ui:insert>
+                    <ui:insert>
+                        <ui:include src="/WEB-INF/templates/material/components/indices.xhtml"/>
+                    </ui:insert>
+                    <ui:insert>
+                        <ui:include src="/WEB-INF/templates/material/components/structures.xhtml"/>
+                    </ui:insert>
+                    <ui:insert>
+                        <ui:include src="/WEB-INF/templates/material/components/sequences.xhtml"/>
+                    </ui:insert>
+                    <ui:insert>
+                        <ui:include src="/WEB-INF/templates/material/components/hazards.xhtml"/>
+                    </ui:insert>
+                    <ui:insert>
+                        <ui:include src="/WEB-INF/templates/material/components/storageClasses.xhtml"/>
+                    </ui:insert>
+                    <ui:insert>
+                        <ui:include src="/WEB-INF/templates/material/components/biodata.xhtml"/>
+                    </ui:insert>
+                    <ui:insert>
+                        <ui:include src="/WEB-INF/templates/material/components/composition.xhtml"/>
+                    </ui:insert>
+                </p:tabView>
+            </p:panel>
+        </h:form>
+    </h:body>
+</html>

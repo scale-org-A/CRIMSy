@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<!--
+  
+  Cloud Resource & Information Management System (CRIMSy)
+  Copyright 2020 Leibniz-Institut f. Pflanzenbiochemie
+  
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+  
+      http://www.apache.org/licenses/LICENSE-2.0
+  
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+  
+-->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:composite="http://java.sun.com/jsf/composite"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<composite:interface>
+    <composite:attribute
+            name="controller"
+            type="de.ipb_halle.lbac.items.bean.ContainerSelectionDialogController"
+            required="true"/>
+    <composite:attribute
+            name="widgetVar"
+            required="true"/>
+    <composite:attribute
+            name="updateTargetClass"
+            required="false"/>
+</composite:interface>
+
+<!-- Note: p:remoteCommand is invoked by all non-PrimeFaces components that have AJAX-activity.
+           This is due a bug in p:wizard (see comment in consumePartOfItem.xhtml). -->
+<composite:implementation>
+    <p:dialog
+            id="containerModalDialogId"
+            styleClass="containerModal"
+            widgetVar="#{cc.attrs.widgetVar}"
+            modal="true"
+            closable="true"
+            header="#{msgs.container_dialog_title}">
+        <!-- The selected row index is used in the action method, see
+             https://github.com/primefaces/primefaces/blob/master/docs/11_0_0/components/remotecommand.md#passing-parameters -->
+
+        <p:dataTable
+                value="#{cc.attrs.controller.availableContainers}"
+                var="container">
+
+            <p:column>
+                <h:outputText value="#{container.id}"/>
+            </p:column>
+
+
+            <p:column headerText="#{msgs.container_dialog_label}">
+                <h:outputText value="#{container.label}"/>
+            </p:column>
+
+
+            <p:column headerText="#{msgs.container_dialog_location}">
+
+                <h:outputText value="#{container.getLocation(true,true)}"
+                              escape="false">
+                    <f:converter converterId="RichTextConverter"/>
+                </h:outputText>
+
+            </p:column>
+
+            <p:column headerText="#{msgs.container_dialog_type}">
+                <h:outputText value="#{container.type.getLocalizedName()}"/>
+            </p:column>
+
+
+            <p:column headerText="#{msgs.container_dialog_size}">
+                <h:outputText value="#{cc.attrs.controller.getDimensionString(container)}"/>
+            </p:column>
+            <p:column headerText="#{msgs.container_dialog_label}">
+                <p:commandButton
+                        action="#{cc.attrs.controller.actionOnSelect(container)}"
+                        process="@this"
+                        value="choose location"
+                        update="growlMsg @(.#{cc.attrs.updateTargetClass})"
+                        oncomplete="PF('#{cc.attrs.widgetVar}').hide();"
+                />
+
+            </p:column>
+
+
+        </p:dataTable>
+    </p:dialog>
+</composite:implementation>
+</html>

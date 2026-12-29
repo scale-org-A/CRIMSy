@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  
+  Leibniz Bioactives Cloud
+  Copyright 2024 Leibniz-Institut f. Pflanzenbiochemie
+  
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+  
+      http://www.apache.org/licenses/LICENSE-2.0
+  
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+  
+-->
+<web-app xmlns="http://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_4_0.xsd"
+         version="4.0">
+    <description>Leibniz Bioactives Cloud</description>
+    <display-name>Leibniz Bioactives Cloud (UI and REST)</display-name>
+
+    <context-param>
+        <param-name>jakarta.faces.STATE_SAVING_METHOD</param-name>
+        <param-value>server</param-value>
+        <!--
+            State saving method: "client" or "server" (= default)
+            See JSF Specification 2.5.2
+        -->
+    </context-param>
+    <context-param>
+        <param-name>document.search.enableDelayedPresentation</param-name>
+        <param-value>false</param-value>
+    </context-param>
+    <filter>
+        <filter-name>characterEncodingFilter</filter-name>
+        <filter-class>org.omnifaces.filter.CharacterEncodingFilter</filter-class>
+        <async-supported>true</async-supported>
+    </filter>
+    <filter-mapping>
+        <filter-name>characterEncodingFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <listener>
+        <listener-class>org.apache.myfaces.webapp.StartupServletContextListener</listener-class>
+    </listener>
+
+    <context-param>
+        <param-name>jakarta.faces.FACELETS_LIBRARIES</param-name>
+        <param-value>/WEB-INF/nwc.taglib.xml</param-value>
+    </context-param>
+
+    <!-- debugging mode for jsf: set param to Development -->
+    <context-param>
+        <param-name>jakarta.faces.PROJECT_STAGE</param-name>
+        <param-value>Production</param-value>
+    </context-param>
+    <context-param>
+        <param-name>jakarta.faces.FACELETS_SKIP_COMMENTS</param-name>
+        <param-value>true</param-value>
+    </context-param>
+    <context-param>
+        <param-name>jakarta.faces.DATETIMECONVERTER_DEFAULT_TIMEZONE_IS_SYSTEM_TIMEZONE</param-name>
+        <param-value>true</param-value>
+    </context-param>
+
+    <!-- This solves a nasty bug, where MyFaces' FacesConfigurator.purgeConfiguration() 
+    fails due to an IllegalArgumentException. This setting simply stops
+    the frequent refresh of the configuration files in WEB-INF. It does
+    not interfere with our typical deployment mechanism that overwrites
+    ui.war. -->
+<!-- 2023-03-07 revert to jakarta faces 3.0.2
+    <context-param>
+        <param-name>org.apache.myfaces.CONFIG_REFRESH_PERIOD</param-name>
+        <param-value>0</param-value>
+    </context-param>
+-->
+
+    <!-- Faces Servlet -->
+    <servlet>
+        <servlet-name>Faces Servlet</servlet-name>
+        <servlet-class>jakarta.faces.webapp.FacesServlet</servlet-class>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>Faces Servlet</servlet-name>
+        <url-pattern>*.xhtml</url-pattern>
+    </servlet-mapping>
+    <!-- primefaces stuff -->
+    <context-param>
+        <param-name>primefaces.THEME</param-name>
+<!--    <param-value>bootstrap</param-value> -->
+        <param-value>saga</param-value>
+    </context-param>
+    <context-param>
+        <param-name>primefaces.FONT_AWESOME</param-name>
+        <param-value>true</param-value>
+    </context-param>
+    <!-- add new mime types for bootstrap fonts and javascript extensions -->
+    <mime-mapping>
+        <extension>eot</extension>
+        <mime-type>application/vnd.ms-fontobject</mime-type>
+    </mime-mapping>
+    <mime-mapping>
+        <extension>otf</extension>
+        <mime-type>font/opentype</mime-type>
+    </mime-mapping>
+    <mime-mapping>
+        <extension>ttf</extension>
+        <mime-type>application/x-font-ttf</mime-type>
+    </mime-mapping>
+    <mime-mapping>
+        <extension>woff</extension>
+        <mime-type>application/x-font-woff</mime-type>
+    </mime-mapping>
+    <mime-mapping>
+        <extension>svg</extension>
+        <mime-type>image/svg+xml</mime-type>
+    </mime-mapping>
+    <mime-mapping>
+        <extension>woff2</extension>
+        <mime-type>application/x-font-woff2</mime-type>
+    </mime-mapping>
+    <mime-mapping>
+        <extension>json</extension>
+        <mime-type>application/json</mime-type>
+    </mime-mapping>
+    <!-- Remove unused cookie of MyFaces -->
+    <context-param>
+        <param-name>org.apache.myfaces.FLASH_SCOPE_DISABLED</param-name>
+        <param-value>true</param-value>
+    </context-param>
+
+    <!-- MolecularFaces plugin settings -->
+    <context-param>
+        <param-name>de.ipb_halle.molecularfaces.OPENCHEMLIBJS_URL</param-name>
+        <param-value>/plugins/openchemlibjs/openchemlib-full.js</param-value>
+    </context-param>
+    <context-param>
+        <param-name>de.ipb_halle.molecularfaces.MOLPAINTJS_URL</param-name>
+        <param-value>/plugins/molpaintjs/molpaint.js</param-value>
+    </context-param>
+    <!--<context-param>
+        <param-name>de.ipb_halle.molecularfaces.MARVINJS_BASE_URL</param-name>
+        <param-value>/plugins/marvinjs</param-value>
+    </context-param>
+    <context-param>
+        <param-name>de.ipb_halle.molecularfaces.MARVINJS_LICENSE_URL</param-name>
+        <param-value>marvin4js-license.cxl</param-value>
+    </context-param>-->
+    <context-param>
+        <param-name>de.ipb_halle.molecularfaces.OPENVECTOREDITOR_BASE_URL</param-name>
+        <param-value>/plugins/openvectoreditor</param-value>
+    </context-param>
+
+    <!-- Plugin types from MolecularFaces that are available for users. -->
+    <!-- Available molecular structure plugin types: This needs to be a 
+    comma-separated list of item names from the enum class 
+    de.ipb_halle.molecularfaces.component.molplugin.MolPluginCore.PluginType.
+    The first entry is taken as default plugin type. -->
+    <context-param>
+        <param-name>de.ipb_halle.lbac.AvailableMolPluginTypes</param-name>
+        <param-value>OpenChemLibJS,MolPaintJS</param-value>
+    </context-param>
+
+    <!-- maximum upload file size for images in experimental records -->
+    <context-param>
+        <param-name>de.ipb_halle.lbac.exp.images.MaxUploadFileSize</param-name>
+        <param-value>10485760</param-value><!-- 10 MiB -->
+    </context-param>
+
+    <!-- Welcome files -->
+    <welcome-file-list>
+        <welcome-file>index.xhtml</welcome-file>
+    </welcome-file-list>
+    <ejb-local-ref>
+        <ejb-ref-name>wordCloudWebClient</ejb-ref-name>
+        <ejb-ref-type>Session</ejb-ref-type>
+        <ejb-link>#WordCloudWebClient</ejb-link>
+    </ejb-local-ref>
+    <persistence-context-ref>
+        <persistence-context-ref-name>persistence/lbac</persistence-context-ref-name>
+        <persistence-unit-name>de.ipb_halle.lbac</persistence-unit-name>
+    </persistence-context-ref>
+
+    <security-constraint>
+        <web-resource-collection>
+            <web-resource-name>The /resources folder</web-resource-name>
+            <url-pattern>/resources/*</url-pattern>
+        </web-resource-collection>
+        <auth-constraint />
+    </security-constraint>
+
+    <!-- Session timeout, set to 20 minutes -->
+    <session-config>
+        <session-timeout>20</session-timeout>
+    </session-config>
+    <!-- error pages -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/404.xhtml</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/500.xhtml</location>
+    </error-page>
+    <error-page>
+        <exception-type>jakarta.faces.application.ViewExpiredException</exception-type>
+        <location>/expired.xhtml</location>
+    </error-page>
+</web-app>

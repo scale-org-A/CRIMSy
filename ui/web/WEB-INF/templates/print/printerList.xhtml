@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<!--
+
+  Cloud Resource & Information Management System (CRIMSy)
+  Copyright 2020 Leibniz-Institut f. Pflanzenbiochemie
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+-->
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:crimsy="http://xmlns.jcp.org/jsf/composite/crimsy">
+
+    <h:body>
+
+        <crimsy:acobjectModal
+            id="dlgPrinterAcl"
+            acobjectController="#{printAdminBean.acObjectController}"
+            groupsAgent="#{groupAgent}"
+            updateTargetClass="printerSettingsPanel"
+            ajax="true"/>
+
+        <h:form id="printerSettings"
+                style="border:1px solid #029ACF;border-radius:3px;">
+            <!--horizontal="true"-->
+            <!--method="post"-->
+            <p:panel styleClass="panelTitleInfoColor" >
+                <!--collapsible="false"-->
+                <!--look="info"-->
+                <!--                <p:panelGrid id="printerPanelId"
+                                        colSpans="12"
+                                        styleClass="printerSettingsPanel"
+                                        style="background:greenyellow;"
+                                        size="sm">-->
+                <!--<p:row>-->
+                <!--===============================================================================================================-->
+                <p:panel id="panelSettings"
+                         header="#{msgs.PrinterSettings}"
+                         styleClass="panelTitleInfoColor">
+                    <!--collapsible="false"-->
+                    <!--look="info"-->
+
+                    <p:dataTable id="printerList"
+                                 value="#{printAdminBean.printers}"
+                                 styleClass="cloudNodeList"
+                                 var="pl"
+                                 widgetVar="customersTable"
+                                 >
+                        <!--customOptions="autoWidth:true"-->
+                        <!--responsive="false"-->
+                        <!--csvExport="false"-->
+                        <!--columnToggler="false"-->
+                        <!--stateSaving="false"-->
+                        <!--rowClasses="row-striping"-->
+
+
+
+                        <p:column headerText="#{msgs.PrinterQueue}" 
+                                  sortBy="#{pl.queue}" 
+                                  filterBy="#{pl.queue}"
+                                  class="headerPrinterListFirstColumn"
+                                  filterMatchMode="contains">
+                            <h:outputText value="#{pl.queue}" />
+                        </p:column>
+                        <p:column headerText="#{msgs.PrinterName}">
+                            <h:outputText value="#{pl.name}" />
+                        </p:column>
+                        <p:column headerText="#{msgs.PrinterModel}">
+                            <h:outputText value="#{pl.model}" />
+                        </p:column>
+                        <p:column headerText="#{msgs.PrinterContact}">
+                            <h:outputText value="#{pl.contact}" />
+                        </p:column>
+                        <p:column headerText="#{msgs.PrinterPlace}">
+                            <h:outputText value="#{pl.place}" />
+                        </p:column>
+                        <p:column headerText="#{msgs.PrinterStatus}">
+                            <h:outputText value="#{msgs['PrinterStatus_'.concat(pl.status)]}" />
+                        </p:column>
+                        <p:column headerText="#{msgs.Tools}" >
+
+                            <p:commandButton id="btnSelectPrinter"
+                                             styleClass="ui-button-success"
+                                             icon="pi pi-pencil"
+                                             ajax="false"
+                                             type="submit"
+                                             action="#{printAdminBean.actionSelectPrinter(pl)}" />
+
+
+                            <p:commandButton id="btnAclPrinter"
+                                             icon="pi pi-user"
+                                             styleClass="ui-button-info"
+                                             ajax="true"
+                                             type="submit"
+                                             update="@all"    
+                                             process="@this"
+                                             title="#{msgs.PrinterPermission_tooltip}"
+                                             action="#{printAdminBean.actionStartAclChange(pl)}"
+                                             oncomplete="PF('dlgAcl').show();"
+                                             disabled="false" 
+
+                                             />
+                            <!--update="@(.mainPanel)"-->
+                            <p:tooltip for="btnAclPrinter" position="left" value="#{msgs.PrinterPermission_tooltip}"/>
+
+                            <p:commandButton id="btnDeletePrinter"
+                                             icon="pi pi-trash"
+                                             styleClass="ui-button-danger"
+                                             action="#{printAdminBean.actionDelete(pl)}"
+                                             update="printerSettings">
+
+                                <p:confirm header="#{msgs.PrinterConfirmDelete}"
+                                           message="#{msgs.PrinterConfirmDelete_detail}"
+                                           icon="pi pi-exclamation-triangle" />
+
+                            </p:commandButton>
+
+                        </p:column>
+                    </p:dataTable>
+                    <p:row>
+                        <br/>
+                        <p:commandButton
+                            styleClass="ui-button-danger"
+                            id="btnAddPrinter"
+                            type="submit"
+                            icon="pi pi-plus"
+                            ajax="false"
+                            action="#{printAdminBean.actionAddPrinter}"
+                            value="#{msgs.PrinterAddPrinter}"/>
+                    </p:row>
+                </p:panel>
+                <!--===============================================================================================================-->
+                <p:panel id="panelLabelSettings"
+                         header="#{msgs.LabelSettings}"
+                         styleClass="panelTitleInfoColor">
+                    <p:dataTable id="labelList"
+                                 value="#{printAdminBean.labels}"
+                                 styleClass="cloudNodeList"
+                                 var="ll"
+                                 widgetVar="customersTable2"
+                                 >
+                        <!--csvExport="false"-->
+                        <!--responsive="false"-->
+                        <!--customOptions="autoWidth:true"-->
+                        <!--columnToggler="false"-->
+                        <!--stateSaving="false"-->
+                        <!--rowClasses="row-striping"-->
+
+
+                        <p:column headerText="#{msgs.LabelName}" 
+                                  style="headerLabelListFirstColumn"
+                                  sortBy="#{ll.name}" 
+                                  filterBy="#{ll.name}" 
+                                  filterMatchMode="contains">
+                            <h:outputText value="#{ll.name}" />
+                        </p:column>
+                        <p:column headerText="#{msgs.LabelType}">
+                            <h:outputText value="#{ll.labelType}" />
+                        </p:column>
+                        <p:column headerText="#{msgs.PrinterModel}">
+                            <h:outputText value="#{ll.printerModel}" />
+                        </p:column>
+                        <p:column headerText="#{msgs.Tools}">
+                            <p:commandButton id="btnSelectLabel"
+                                             icon="pi pi-pencil"
+                                             styleClass="ui-button-success"
+                                             type="submit"
+                                             ajax="false"
+                                             action="#{printAdminBean.actionSelectLabel(ll)}" />
+
+                            <p:commandButton id="btnDeleteLabel"
+                                             icon="pi pi-trash"
+                                             styleClass="ui-button-danger"
+                                             action="#{printAdminBean.actionDelete(ll)}"
+                                             update="printerSettings">
+
+                                <p:confirm header="#{msgs.LabelConfirmDelete}"
+                                           message="#{msgs.LabelConfirmDelete_detail}"
+                                           icon="pi pi-exclamation-triangle" />
+                            </p:commandButton>
+                        </p:column>
+                    </p:dataTable>
+                    <p:row>
+                        <br/>
+                        <p:commandButton  id="btnAddLabel"
+                                          styleClass="ui-button-danger"
+                                          type="submit"
+                                          icon="pi pi-plus"
+                                          ajax="false"
+                                          action="#{printAdminBean.actionAddLabel}"
+                                          value="#{msgs.LabelAddLabel}"/>
+                    </p:row>
+                </p:panel>
+                <!--===============================================================================================================-->
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                    <p:commandButton id="btnConfirmOk" 
+                                     value="Ok" 
+                                     type="button" 
+                                     styleClass="ui-confirmdialog-yes" 
+                                     icon="fa fa-check" />
+                    <p:commandButton id="btnConfirmCancel" 
+                                     value="#{msgs.Cancel}" 
+                                     type="button" 
+                                     styleClass="ui-confirmdialog-no" 
+                                     icon="fa fa-close" />
+                </p:confirmDialog>
+            </p:panel>
+        </h:form>
+    </h:body>
+</html>

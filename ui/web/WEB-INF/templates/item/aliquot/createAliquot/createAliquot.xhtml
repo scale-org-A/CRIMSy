@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<!--
+
+  Cloud Resource & Information Management System (CRIMSy)
+  Copyright 2022 Leibniz-Institut f. Pflanzenbiochemie
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+-->
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:nwc="http://ipb-halle.de/nwc">
+    <h:body>
+        <ui:composition>
+            <h:form>
+                <p:panel>
+                    <p:outputPanel>
+                        <p:row styleClass="itemEditMaterialName">
+                            <p:outputPanel >
+                                <h:outputFormat value="#{msgs.itemCreateAliquot_materialNameFormat_withoutMolarMass}">
+                                    <f:param value="#{createAliquotBean.parentItem.material.firstName}" />
+                                </h:outputFormat>
+                            </p:outputPanel>
+                            <p:outputPanel >
+                                <h:outputFormat
+                                    value="#{msgs.itemCreateAliquot_itemLabelFormat}">
+                                    <f:param value="#{createAliquotBean.parentItem.label}" />
+                                </h:outputFormat>
+                            </p:outputPanel>
+                            <p:outputPanel >
+                                <h:outputFormat
+                                    value="#{msgs.itemCreateAliquot_itemAmountFormat}">
+                                    <f:param value="#{nwc:formatAmount(createAliquotBean.parentItem.amount)}" />
+                                    <f:param value="#{createAliquotBean.parentItem.unit.unit}" />
+                                </h:outputFormat>
+                            </p:outputPanel>
+                            <p:outputPanel  style="display:flex; flex-direction: row-reverse;">
+                                <p:commandButton
+                                    immediate="true"
+                                    styleClass="ui-button-secondary"
+                                    ajax="false"
+                                    action="#{createAliquotBean.actionCancel()}"
+                                    value="#{msgs.Cancel}"/>
+                            </p:outputPanel>
+                        </p:row>
+                    </p:outputPanel>
+                </p:panel>
+
+                <p:wizard
+                    flowListener="#{createAliquotBean.onFlowProcess}"
+                    styleClass="wizardCreateAliquot"
+                    showNavBar="false"
+                    widgetVar="createAliquotWizard">
+                    <p:tab
+                        id="step1_amount"
+                        title="#{msgs.itemCreateAliquot_step1Title}">
+                        <ui:include src="/WEB-INF/templates/item/aliquot/createAliquot/createAliquotStep1.xhtml">
+                            <ui:param name="controller" value="#{createAliquotBean}" />
+                        </ui:include>
+                    </p:tab>
+                    <p:tab
+                        id="step2_directContainerAndLabel"
+                        title="#{msgs.itemCreateAliquot_step2Title}">
+                        <ui:include src="/WEB-INF/templates/item/aliquot/createAliquot/createAliquotStep2.xhtml">
+                            <ui:param name="controller" value="#{createAliquotBean}" />
+                        </ui:include>
+                    </p:tab>
+                    <p:tab
+                        id="step3_project"
+                        title="#{msgs.itemCreateAliquot_step3Title}">
+                        <ui:include src="/WEB-INF/templates/item/aliquot/createAliquot/createAliquotStep3.xhtml">
+                            <ui:param name="controller" value="#{createAliquotBean}" />
+                        </ui:include>
+                    </p:tab>
+                    <p:tab
+                        id="step4_location"
+                        title="#{msgs.itemCreateAliquot_step4Title}">
+                        <ui:include src="/WEB-INF/templates/item/aliquot/createAliquot/createAliquotStep4.xhtml">
+                            <ui:param name="controller" value="#{createAliquotBean}" />
+                        </ui:include>
+                    </p:tab>
+                </p:wizard>
+            </h:form>
+        </ui:composition>
+    </h:body>
+</html>

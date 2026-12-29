@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<!--
+
+  Cloud Resource & Information Management System (CRIMSy)
+  Copyright 2022 Leibniz-Institut f. Pflanzenbiochemie
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+-->
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui">
+    <h:body>
+        <ui:composition>
+            <p:outputPanel>
+                <!-- Wizard navigation -->
+                <p:outputPanel style="display: flex; flex-direction: row;">
+
+                    <p:outputPanel>
+
+                        <!-- Save button-->
+                        <!--*******************************************************************************-->
+                        <p:commandButton
+                            styleClass="ui-button-danger"
+                            style="margin: 0.5rem;"
+                            value="#{msgs.Save}"
+                            process="@this"
+                            update="@all"
+                            action="#{controller.actionSave()}"
+                            />
+                    </p:outputPanel>
+
+                    <p:outputPanel >
+
+                        <!-- Next button -->
+                        <!--*******************************************************************************-->
+                        <p:commandButton
+                            style="margin: 0.5rem;"
+                            value="#{msgs.wizard_next}"
+                            onclick="PF('createAliquotWizard').next();" />
+                    </p:outputPanel>
+
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex; flex-direction: row;">
+
+                    <!-- Available amount from parent item -->
+                    <!--**********************************************************************************-->
+                    <p:outputPanel>
+                        <p:outputLabel for="@next" value="#{msgs.available_amount}: " style="margin-left: 10px;"/>
+                        <br/>
+                        <p:inputText
+                            style="margin: 0.5rem;"
+                            value="#{controller.step1Controller.availableAmountFromItem}"
+                            label="Available amount"
+                            readonly="true">
+
+                            <f:convertNumber
+                                type="number"
+                                groupingUsed="false"
+                                locale="#{globalLocaleBean.numberConverterLocale}" />
+
+                        </p:inputText>
+
+                    </p:outputPanel>
+
+                    <!-- Unit of available amount -->
+                    <!--*******************************************************************************-->
+                    <p:outputPanel >
+                        <p:outputLabel for="@next" value="#{msgs.itemCreateSolution_consumePartOfItem_unit}: " style="margin-left: 10px;"/>
+                        <br/>
+                        <p:inputText
+                            style="margin: 0.5rem; "
+                            value="#{controller.step1Controller.availableAmountFromItemUnit}"
+                            label="Unit"
+                            readonly="true" />
+                    </p:outputPanel>
+
+                </p:outputPanel>
+
+                <p:outputPanel style="display: flex; flex-direction: row;">
+
+                    <!-- Amount -->
+                    <!--*******************************************************************************-->
+                    <p:outputPanel >
+                        <p:outputLabel for="@next" value="#{msgs.dlgItemView_itemAmount}: " style="margin-left: 10px;"/>
+                        <br/>
+                        <p:inputText
+                            style="margin: 0.5rem; margin-top: 0;"
+                            value="#{controller.step1Controller.amount}"
+                            label="Amount"
+                            required="true">
+
+                            <p:focus />
+
+                            <f:convertNumber
+                                type="number"
+                                groupingUsed="false"
+                                locale="#{globalLocaleBean.numberConverterLocale}" />
+                            <f:validateDoubleRange minimum="0" />
+
+                        </p:inputText>
+
+                    </p:outputPanel>
+
+                    <!-- Unit -->
+                    <!--*******************************************************************************-->
+                    <p:outputPanel >
+                        <p:outputLabel for="@next" value="#{msgs.itemCreateSolution_consumePartOfItem_unit}: " style="margin-left: 10px;"/>
+                        <br/>
+                        <p:selectOneMenu
+                            style="margin: 0.5rem; margin-top: 0;"
+                            value="#{controller.step1Controller.amountUnit}"
+                            label="Unit"
+                            required="true"
+                            converter="unitConverter"
+                            >
+
+                            <f:selectItems
+                                value="#{controller.step1Controller.availableAmountUnits}"
+                                var="unit"
+                                itemLabel="#{unit.unit}" />
+
+                        </p:selectOneMenu>
+
+                    </p:outputPanel>
+
+                </p:outputPanel>
+
+                <p:messages/>
+
+            </p:outputPanel>
+
+        </ui:composition>
+    </h:body>
+</html>

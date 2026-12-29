@@ -1,0 +1,27 @@
+Cloud Resource and Information Management System
+(formerly: Leibniz Bioactives Cloud)
+
+Copyright 2015-2021 Leibniz-Institut f. Pflanzenbiochemie
+                    Weinberg 3
+                    06120 Halle (Saale)
+                    Deutschland
+
+The following people have contributed code to this project:
+
+- Frank Broda (fbroda@ipb-halle.de)
+- Henrik Teuscher
+- Fabian Mauz (fmauz@ipb-halle.de)
+- Frank Lange
+
+
+In addition to libraries linked with this product, this product 
+includes code and / or artifacts from other projects: 
+
+* Apache Commons CLI (http://commons.apache.org/proper/commons-cli);
+  See: tx/src/main/java/org/apache/commons/cli/ExtendedDefaultParser.java
+  
+* Snowball Stemmer (https://snowballstem.org/ and
+  https://github.com/snowballstem/snowball); See: snowball/
+  
+Licensing information can be found in the respective subdirectories 
+or files.

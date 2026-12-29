@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Leibniz Bioactives Cloud
+Copyright 2019 Leibniz-Institut f. Pflanzenbiochemie
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <h:body>
+        <ui:composition>
+            <ui:insert>
+                <ui:include src="/WEB-INF/templates/container/components/containerEditView.xhtml"/>
+            </ui:insert>
+            <p:outputPanel
+                styleClass="containerOverviewContainer"
+                id="containerOverviewId">
+
+                <!--Button Create new container-->
+                <!--=========================================================================================-->
+                <p:row
+                    id="topLevelRowId"
+                    styleClass="containerTopRow">
+
+                    <p:outputPanel style="  display: flex;  flex-direction: row-reverse;">
+
+                        <h:form
+                            id="topLevelRowFormId"
+                            styleClass="topLevelRowForm">
+
+                            <p:commandButton
+                                styleClass="ui-button-danger"
+                                style="width:auto; min-width: 1.5rem;margin-bottom: 1rem;"
+                                rendered="#{containerOverviewBean.isTopLevelButtonVisible()}"
+                                disabled ="#{!containerOverviewBean.isSecondButtonVisible()}"
+                                value="#{msgs.container_overview_create}"
+                                process="@this"
+                                ajax="true"
+                                update="
+                                @(.containerEdit)
+                                @(.containerTopRow)
+                                @(.topLevelRowForm)
+                                @(.containerEditFormStyle)
+                                @(.containerEditModal)"
+                                oncomplete="PF('dlgcontainerEdit').show();"
+                                action="#{containerOverviewBean.actionSecondButtonClick()}"
+                                >
+                                <!--onclick="ajax:containerOverviewBean.actionSecondButtonClick();"-->
+
+                                <f:actionListener type="org.omnifaces.eventlistener.ResetInputAjaxActionListener" />
+                            </p:commandButton>
+
+                        </h:form>
+
+                    </p:outputPanel>
+
+                </p:row>
+
+                <!--Search Filter and table-->
+                <!--=========================================================================================-->
+                <p:row>
+                    <div style="display: flex; flex-direction:  row;">
+
+                        <!--Search Mask-->
+                        <!--=========================================================================================-->
+                        <p:outputPanel style="margin-right: 1rem;">
+                            <ui:insert>
+                                <ui:include src="/WEB-INF/templates/container/components/containerSearchMask.xhtml"/>
+                            </ui:insert>
+                        </p:outputPanel>
+
+                        <!--Overview Table-->
+                        <!--=========================================================================================-->
+                        <p:outputPanel >
+                            <ui:insert>
+                                <ui:include src="/WEB-INF/templates/container/components/containerOverviewTable.xhtml"/>
+                            </ui:insert>
+                        </p:outputPanel>
+
+                    </div>
+                </p:row>
+            </p:outputPanel>
+        </ui:composition>
+    </h:body>
+</html>

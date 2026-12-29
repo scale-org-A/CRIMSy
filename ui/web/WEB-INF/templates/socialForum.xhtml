@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+  Cloud Resource & Information Management System (CRIMSy)
+  Copyright 2020 Leibniz-Institut f. Pflanzenbiochemie
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+-->
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:o="http://omnifaces.org/ui"
+      xmlns:nwc="http://ipb-halle.de/nwc">
+    <h:body>
+        <h:form id="forumForm"  style="border:1px solid #029ACF;border-radius:3px;">
+            <p:poll id="searchPoll"
+                    interval="30000"
+                    update="topicTable postingArea"
+                    />
+                    <!--actionListener="#{forumBean.triggerNewSearch()}"-->
+
+
+            <p:panel id="forumcontainer">
+                <p:panel>
+                    <h:panelGrid columns="1" style="width:100%; background: #f4f4f4; display: flex; justify-content:center;">
+
+                        <p:graphicImage name="img/cloudlogo-forum.svg"
+                                        id="forum-cloudlogo"
+                                        styleClass="img-responsive"/>
+
+                    </h:panelGrid>
+                </p:panel>
+                <!--===============================================================================================================-->
+                <p:panel >
+                    <div class="ui-g" style="margin-top: 20px;">
+                        <div class="ui-g-12 ui-md-6">
+                            <div style="border: 5px solid lightgray;border-style: groove;display: flex;flex-direction: column;height: auto;">
+
+                                <!--===============================================================================================================-->
+
+                                <h1>Current topics: </h1>
+                                <div style="border: 3px solid lightgray;">
+
+                                    <p:dataTable
+                                        value="#{forumBean.allReadableTopics}"
+                                        var="topic"
+                                        styleClass="forumTopicTable"
+                                        id="topicTable"
+                                        style="border: 3px solid black;"
+                                        >
+                                        <!--saveState="false"-->
+                                        <p:column styleClass="forumTopicTableRow" sortBy="#{topic.name}" filterBy="#{topic.name}" filterMatchMode="contains" width="50px">
+                                            <h:commandLink
+                                                onclick="return;"
+                                                value="#{topic.name}"
+                                                action="#{forumBean.chooseActiveTopic(topic)}">
+                                                <f:ajax render="@form" />
+                                            </h:commandLink>
+                                        </p:column>
+                                    </p:dataTable>
+                                </div>
+                                <!--                                                     type="submit"-->
+
+                                <!--===============================================================================================================-->
+                                <div class="col-12 md:col-4">
+                                    <div class="ui-inputgroup">
+                                        <p:inputText
+                                            id="fullTextSearchId"
+                                            style="width:100%;margin:0 auto;margin-left: 5px;"
+                                            styleClass="fullTextSearch"
+                                            required="false"
+                                            label="#{msgs.forum_fullTextSearch_label}"
+                                            placeholder="#{msgs.searchMgr_searchtext_placeholder}"
+                                            value="#{forumBean.fullTextSearch}"/>
+                                        <p:commandButton
+                                            id="startSearchButton"
+                                            value=""
+                                            icon="pi pi-search"
+                                            style="margin-right:5px;"
+                                            styleClass="ui-button-danger"
+                                            type="submit"
+                                            ajax="true"
+                                            update="forumcontainer"
+                                            action="#{forumBean.triggerNewSearch()}"/>
+                                    </div>
+                                </div>
+                                <div style="margin-left: 5px; margin:1rem auto;">
+
+                                    <p:commandButton
+                                        value="#{msgs.forum_newTopic}"
+                                        icon="pi pi-plus-circle"
+                                        styleClass="ui-button-danger"
+                                        ajax="true"
+                                        process="@this"
+                                        rendered="#{forumBean.isCreationOfNewTopicAllowed()}"
+                                        update="modalNewTopic"
+                                        oncomplete="PF('newTopicDialogWidgetVar').show()"/>
+                                </div>
+                            </div>
+                        </div>
+                        <!--===============================================================================================================-->
+                        <div class="ui-g-12 ui-md-6">
+                            <div style="border: 5px solid lightgray;border-style: groove;height:auto;">
+                                <h1>Topic details:</h1>
+                                <br/>
+                                <h:outputText
+                                    value="#{forumBean.getTopicName()}"
+                                    styleClass="topicHeaderText"/>
+
+                                <!--===============================================================================================================-->
+                                <p:scrollPanel
+                                    id="postingArea"
+                                    style="height:100%;width:100%;background: #f4f4f4;"
+                                    >
+                                    <ui:repeat
+                                        value="#{forumBean.getPostsOfActiveTopic()}"
+                                        var="posting"
+                                        >
+
+                                        <p:row>
+                                            <p:column >
+                                                <h:outputText
+                                                    value="#{posting.getUserTag()}"
+                                                    styleClass="userStyle"/>
+                                            </p:column>
+
+                                            <p:column >
+                                                <h:outputFormat value="{0} ({1})">
+                                                    <o:param
+                                                        value="#{posting.created}" />
+                                                    <o:param value="#{nwc:formatDateWithTimezone(posting.created)}" />
+                                                </h:outputFormat>
+                                            </p:column>
+                                        </p:row>
+                                        <p:row>
+                                            <p:column>
+                                                <h:outputText
+                                                    value="#{posting.getText()}"
+                                                    escape="false"
+                                                    styleClass="postingText">
+                                                    <f:converter converterId="RichTextConverter"/>
+                                                </h:outputText>
+                                            </p:column>
+                                        </p:row>
+                                    </ui:repeat>
+                                </p:scrollPanel>
+                                <!--===============================================================================================================-->
+
+
+                                <!--===============================================================================================================-->
+
+
+                                <p:textEditor
+                                    id="forumEditor"
+                                    value="#{forumBean.postingText}"
+                                    placeholder="Enter your description here...."
+                                    style="border: 3px solid #f4f4f4;"
+                                    styleClass="textEditorStyleClass"
+                                    rendered="#{forumBean.isPostingAllowed()}"
+                                    >
+                                    <f:facet
+                                        id="forumEditorToolBar"
+                                        name="toolbar"
+                                        >
+                                        <span class="ql-formats" >
+                                            <button class="ql-bold"></button>
+                                            <button class="ql-italic"></button>
+                                            <button class="ql-underline"></button>
+                                            <button class=""></button>
+                                        </span>
+                                        <span class="ql-formats">
+                                            <select class="ql-color" />
+                                        </span>
+                                        <span class="ql-formats">
+                                            <button class="ql-list" value="ordered" />
+                                            <button class="ql-list" value="bullet" />
+                                        </span>
+                                    </f:facet>
+                                    <f:converter converterId="RichTextConverter"/>
+                                </p:textEditor>
+
+                                <div style="display:flex; justify-content: center; align-items: center;margin-bottom: 1rem;">
+
+                                    <p:commandButton
+                                        id="instertPostingButton"
+                                        value="#{msgs.forum_button_newPosting}"
+                                        styleClass="insertPostingButtonStyleClass newPostingButton"
+                                        ajax="false"
+                                        update="@(.postingPanel) @(.textEditorStyleClass)"
+                                        rendered="#{forumBean.isPostingAllowed()}"
+                                        action="#{forumBean.addPostingToActiveTopic()}"
+                                        oncomplete="$('.postingText')[$('.postingText').length-1].scrollIntoView( true );"
+                                        />
+                                    <!--onclick="ajax:forumBean.addPostingToActiveTopic();"-->
+
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </p:panel>
+            </p:panel>
+        </h:form>
+        <!--===============================================================================================================-->
+        <p:dialog
+            id="modalNewTopic"
+            widgetVar="newTopicDialogWidgetVar"
+            header="#{msgs.forum_modalNewTopic_Header}"
+            modal="true"
+            resizable="false"
+            positionType="absolute"
+            width="600">
+            <!-- Note on style="z-index: auto;" for the b:inputTexts:
+                 Putting an icon via the facet "prepend" or "append" in
+                 conjunction with p:dialog's modal="true" leads to an
+                 unresponsive input field (not clickable, no keyboard inputs). -->
+            <h:form id="modalNewTopicFormId" style="border:1px solid #029ACF;border-radius:3px;">
+                <!--<b:fetchBeanInfos/>-->
+
+                <br/>
+                <p:outputLabel value="#{msgs.forum_modalCloudLabel}" styleClass="ui-outputlabel-right" />
+                <p:selectOneMenu
+                    label="#{msgs.forum_modalCloudLabel}"
+                    style="width:100%;"
+                    disabled="#{forumBean.availableClouds.size()==1}"
+                    value="#{forumBean.cloudOfTopic}">
+
+                    <f:selectItems value="#{forumBean.availableClouds}"/>
+                </p:selectOneMenu>
+                <br/>
+                <br/>
+
+                <p:outputLabel value="#{msgs.forum_modalNewTopic_NameLabel}" styleClass="ui-outputlabel-right" />
+                <br/>
+
+                <div class="col-12 md:col-4">
+                    <div class="ui-inputgroup">
+                        <p:inputText
+                            value="#{forumBean.newTopicName}"
+                            label="#{msgs.forum_modalNewTopic_NameLabel}"
+                            style="z-index: auto;width:100%;"
+                            placeholder="#{msgs.forum_modalNewTopic_PlaceHolder}"
+                            required="true"/>
+
+                        <div class="ui-inputgroup-addon"><i class="pi pi-file-o"></i></div>
+                    </div>
+                </div>
+                <p:message for="@previous"/>
+
+                <br/>
+                <div>
+                    <p:button value="#{msgs.forum_modalNewTopic_Cancel}"
+                              style="margin:0 5px; background: lightslategray;"
+                              onclick="PF('newTopicDialogWidgetVar').hide()"/>
+
+                    <p:commandButton
+                        value="#{msgs.forum_modalNewTopic_Create}"
+                        update="modalNewTopicFormId forumForm"
+                        styleClass="ui-button-danger"
+                        ajax="false"
+                        type="submit"
+                        action="#{forumBean.createNewTopic()}"
+                        oncomplete="if (!validationFailed){PF('newTopicDialogWidgetVar').hide()}; return false;" />
+                    <!--onclick="ajax:forumBean.createNewTopic();"-->
+                </div>
+
+
+            </h:form>
+        </p:dialog>
+    </h:body>
+
+</html>

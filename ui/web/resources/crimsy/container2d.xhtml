@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<!--
+  
+  Cloud Resource & Information Management System (CRIMSy)
+  Copyright 2020 Leibniz-Institut f. Pflanzenbiochemie
+  
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+  
+      http://www.apache.org/licenses/LICENSE-2.0
+  
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+  
+-->
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:composite="http://java.sun.com/jsf/composite"
+      xmlns:crimsy="http://java.sun.com/jsf/composite/crimsy">
+    <composite:interface
+        name="container2d"
+        displayName="Container-2D"
+        preferred="true"
+        expert="false"
+        shortDescription="view and edit two dimensional container">
+        <composite:attribute
+            name="controller"
+            type="de.ipb_halle.lbac.items.bean.Container2dController"
+            required="true" />
+        <composite:attribute
+            name="disabled"
+            required="false"
+            default="false" />
+    </composite:interface>
+
+    <composite:implementation>
+        <p:panelGrid styleClass="containerCheckBoxes">
+            <!-- x-axis labels -->
+            <p:row>
+                <p:column>
+                    <p:repeat
+                        value="#{cc.attrs.controller.columns}"
+                        var="x">
+                        <p:column>
+                            <h:outputText value="#{cc.attrs.controller.getDimensionLabel(0, x)}" />
+                        </p:column>
+                    </p:repeat>
+                </p:column>
+            </p:row>
+
+            <p:repeat
+                value="#{cc.attrs.controller.rows}"
+                var="y">
+                <p:row>
+                    <!-- y-axis label -->
+                    <p:column>
+                        <h:outputText value="#{cc.attrs.controller.getDimensionLabel(1, y)}" />
+                    </p:column>
+
+                    <p:repeat
+                        value="#{cc.attrs.controller.columns}"
+                        var="x">
+                        <p:column styleClass="#{cc.attrs.controller.getStyleOfContainerPlace(y,x)}">
+                            <p:selectBooleanCheckbox
+                                value="#{cc.attrs.controller.itemPositions[y][x]}"
+                                title="#{cc.attrs.controller.getToolTipForContainerPlace(y, x)}"
+                                styleClass="checkbox-round"
+                                disabled="#{cc.attrs.disabled or cc.attrs.controller.isContainerPlaceDisabled(y, x)}">
+                                <p:ajax
+                                    process="@this"
+                                    update="@(.containerCheckBoxes)"
+                                    listener="#{cc.attrs.controller.actionClickCheckBox(y, x)}" />
+                            </p:selectBooleanCheckbox>
+                        </p:column>
+                    </p:repeat>
+                </p:row>
+            </p:repeat>
+        </p:panelGrid>
+    </composite:implementation>
+</html>

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~     Leibniz Bioactives Cloud
+  ~     Copyright 2017 Leibniz-Institut f. Pflanzenbiochemie
+  ~
+  ~     Licensed under the Apache License, Version 2.0 (the "License");
+  ~     you may not use this file except in compliance with the License.
+  ~     You may obtain a copy of the License at
+  ~
+  ~         http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~     Unless required by applicable law or agreed to in writing, software
+  ~     distributed under the License is distributed on an "AS IS" BASIS,
+  ~     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~     See the License for the specific language governing permissions and
+  ~     limitations under the License.
+  ~
+  ~
+  ~
+-->
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:crimsy="http://xmlns.jcp.org/jsf/composite/crimsy">
+    <h:body>
+        <crimsy:acobjectModal
+            acobjectController="#{projectBean.acObjectController}"
+            groupsAgent="#{groupAgent}"
+            updateTargetClass="readableProjectTable"/>
+
+        <h:form id="projectOverviewFormId" style="border:1px solid #029ACF;border-radius:3px;">
+            <p:outputPanel>
+                <p:row>
+                    <p:outputPanel >
+
+                        <!--New Project-->
+                        <!--***********************************************************************-->
+                        <p:commandButton
+                            style="margin:0.7rem; margin-bottom: 0.5rem;"
+                            styleClass="ui-button-danger"
+                            id="newProjectButton"
+                            value="#{msgs.project_overview_button_new}"
+                            ajax="false"
+                            action="#{projectBean.actionStartNewProjectCreation()}"
+                            />
+
+                    </p:outputPanel>
+                </p:row>
+
+                <!--Table-->
+                <!--***********************************************************************-->
+                <p:row>
+                    <p:outputPanel >
+
+                        <p:dataTable
+                            styleClass="readableProjectTable"
+                            id="projectTableId"
+                            value="#{projectBean.getReadableProjects()}"
+                            var="project"
+                            >
+
+                            <!--Project name-->
+                            <!--*****************************************************-->
+                            <p:column headerText="#{msgs.project_overview_header_name}">
+                                <h:outputText value="#{project.name}"/>
+                            </p:column>
+
+                            <!--Project type-->
+                            <!--*****************************************************-->
+                            <p:column headerText="#{msgs.project_overview_header_type}">
+                                <h:outputText value="#{projectBean.getI18nOfProjectType(project.projectType)}"/>
+                            </p:column>
+
+                            <!--Project owner-->
+                            <!--*****************************************************-->
+                            <p:column headerText="#{msgs.project_overview_header_owner}">
+                                <h:outputText value="#{project.getOwnerName()}"/>
+                            </p:column>
+
+                            <!--Buttons-->
+                            <!--*****************************************************-->
+                            <p:column headerText="">
+
+                                <!--Edit project-->
+                                <p:commandButton
+                                    id="btn2"
+                                    style="padding: 0 4px;"
+                                    icon="pi pi-pencil"
+                                    styleClass="ui-button-success"
+                                    type="submit"
+                                    ajax="false"
+                                    disabled="#{!projectBean.isPermissionAllowed(project,'permEDIT')}"
+                                    action="#{projectBean.actionStartProjectEdit(project)}"
+                                    >
+
+                                    <p:tooltip value="#{msgs.project_overview_edit}" for="btn2" position="top"/>
+
+                                </p:commandButton>
+
+                                <!--Change group permissions-->
+                                <p:commandButton
+                                    id="btn3"
+                                    style="margin: 0 0.5rem;"
+                                    icon="pi pi-user"
+                                    ajax="true"
+                                    type="submit"
+                                    process="@this"
+                                    update="@all"
+                                    disabled="#{!projectBean.isPermissionAllowed(project,'permEDIT')}"
+                                    action="#{projectBean.actionStartAclChange(project)}"
+                                    oncomplete="PF('dlgAcl').show();"
+                                    >
+                                    <!--onclick="ajax:projectBean.actionStartAclChange(project)"-->
+
+                                    <p:tooltip value="#{msgs.collMgr_tooltip_changeUserPermission}" for="btn3" position="top"/>
+
+                                </p:commandButton>
+
+                                <!--deactivate project-->
+                                <p:commandButton
+                                    id="btn4"
+                                    style="padding: 0 4px;"
+                                    icon="pi pi-trash"
+                                    ajax="true"
+                                    styleClass="ui-button-danger"
+                                    process="@this"
+                                    type="submit"
+                                    update="@(.readableProjectTable)"
+                                    action="#{projectBean.actionDeleteProject(project)}"
+                                    disabled="#{!projectBean.isPermissionAllowed(project,'permEDIT')}"
+                                    >
+                                    <p:tooltip value="#{msgs.project_overview_deactivate}" for="btn4" position="top"/>
+                                    <!--update="@all"-->
+                                </p:commandButton>
+                            </p:column>
+                        </p:dataTable>
+                    </p:outputPanel>
+                </p:row>
+            </p:outputPanel>
+        </h:form>
+    </h:body>
+
+</html>

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~     Leibniz Bioactives Cloud
+  ~     Copyright 2017 Leibniz-Institut f. Pflanzenbiochemie
+  ~
+  ~     Licensed under the Apache License, Version 2.0 (the "License");
+  ~     you may not use this file except in compliance with the License.
+  ~     You may obtain a copy of the License at
+  ~
+  ~         http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~     Unless required by applicable law or agreed to in writing, software
+  ~     distributed under the License is distributed on an "AS IS" BASIS,
+  ~     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~     See the License for the specific language governing permissions and
+  ~     limitations under the License.
+  ~
+  ~
+  ~
+-->
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui">
+    <h:body>
+        <ui:composition>
+            <p:tab
+                title="#{msgs.materialCreation_panelIndices_name}"
+                disabled="#{!materialBean.permission.isDetailPanelVisible('INDEX')}">
+                <p:outputPanel
+                    styleClass="indicesPanelClass"
+                    rendered="#{materialBean.permission.isDetailPanelVisible('INDEX')}">
+                    <div>
+                        <p:row>
+                            <!--=================================================================================-->
+                            <p:column
+                                colspan="4"
+                                styleClass="selectOneMenuIndexCategoriesClass">
+
+
+                                <p:selectOneMenu
+                                    value="#{materialBean.materialIndexBean.indexCatergory}"
+                                    rendered="#{materialBean.permission.isDetailInformationEditable('INDEX')}"
+                                    >
+                                    <f:selectItem itemLabel="Select an option" itemValue="" />
+                                    <f:selectItems
+                                        value="#{materialBean.materialIndexBean.indexCategories}"/>
+                                    <p:ajax process="@form" update="inTxt"/>
+                                </p:selectOneMenu>
+
+                            </p:column>
+                            <!--=================================================================================-->
+
+                            <!--=================================================================================-->
+                            <p:column colspan="4"
+                                      styleClass="selectOneMenuIndexCategoriesClass">
+
+
+                                <p:inputText
+                                    id="inTxt"
+                                    style="margin:0 1rem;"
+                                    rendered="#{materialBean.permission.isDetailInformationEditable('INDEX')}"
+                                    value="#{materialBean.materialIndexBean.indexValue}"
+                                    validator="IndexValidator"
+                                    placeholder="#{materialBean.materialIndexBean.createPattern()}"
+                                    />
+
+                            </p:column>
+                            <!--=================================================================================-->
+
+                            <!--=================================================================================-->
+                            <p:column  colspan="1">
+
+                                <p:commandButton style="margin: 0.5rem;"
+                                                 styleClass="ui-button-danger"
+                                                 icon="pi pi-plus"
+                                                 rendered="#{materialBean.permission.isDetailInformationEditable('INDEX')}"
+                                                 value="#{msgs.materialCreation_panelIndices_add}"
+                                                 ajax="true"
+                                                 update="@all"
+                                                 process="@form"
+                                                 action="#{materialBean.materialIndexBean.addNewIndex()}"/>
+                                <p:messages for="inTxt" showDetail="true" closable="true"/>
+                            </p:column>
+                            <!--=================================================================================-->
+
+                        </p:row>
+
+                        <p:row>
+
+                            <!--=================================================================================-->
+                            <p:column colspan="11"
+                                      styleClass="selectOneMenuIndexCategoriesClass">
+                                <p:dataTable
+                                    styleClass="materialNameTableClass"
+                                    paginator="false"
+                                    value="#{materialBean.materialIndexBean.indices}"
+                                    var="index"
+                                    >
+
+                                    <!--=================================================================================-->
+                                    <p:column
+                                        sortable="false"
+                                        headerText="#{msgs.materialCreation_panelIndices_tableHeader_name}">
+                                        <h:outputText value="#{materialBean.materialIndexBean.getIndexName(index)}" />
+                                    </p:column>
+                                    <!--=================================================================================-->
+
+                                    <!--=================================================================================-->
+                                    <p:column sortable="false"
+                                              headerText="#{msgs.materialCreation_panelIndices_tableHeader_value}">
+                                        <p:inputText
+                                            disabled="#{!materialBean.permission.isDetailInformationEditable('INDEX')}"
+                                            value="#{index.value}">
+                                            <p:ajax process="@this" update="@all" />
+                                            <f:converter converterId="InputConverter" />
+                                        </p:inputText>
+                                    </p:column>
+                                    <!--=================================================================================-->
+
+
+                                    <!--=================================================================================-->
+                                    <p:column sortable="false"
+                                              headerText="#{msgs.materialCreation_panelIndices_tableHeader_action}">
+
+                                        <p:commandButton style="padding: 0 4px;margin-left:1rem;"
+                                                         styleClass="ui-button-danger"
+                                                         icon="pi pi-trash"
+                                                         ajax="true"
+                                                         disabled="#{!materialBean.permission.isDetailInformationEditable('INDEX')}"
+                                                         process="@this"
+                                                         update="@all"
+                                                         action="#{materialBean.materialIndexBean.removeIndex(index)}"
+                                                         title="#{msgs.materialCreation_panelIndices_tooltip_delete}"
+                                                         type="submit"/>
+                                    </p:column>
+                                    <!--=================================================================================-->
+
+                                </p:dataTable>
+                            </p:column>
+                        </p:row>
+                    </div>
+                </p:outputPanel>
+            </p:tab>
+        </ui:composition>
+    </h:body>
+
+</html>

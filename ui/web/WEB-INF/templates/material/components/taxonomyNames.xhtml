@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~     Leibniz Bioactives Cloud
+  ~     Copyright 2017 Leibniz-Institut f. Pflanzenbiochemie
+  ~
+  ~     Licensed under the Apache License, Version 2.0 (the "License");
+  ~     you may not use this file except in compliance with the License.
+  ~     You may obtain a copy of the License at
+  ~
+  ~         http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~     Unless required by applicable law or agreed to in writing, software
+  ~     distributed under the License is distributed on an "AS IS" BASIS,
+  ~     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~     See the License for the specific language governing permissions and
+  ~     limitations under the License.
+  ~
+  ~
+  ~
+-->
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:ui="http://java.sun.com/jsf/facelets">
+    <h:body>
+        <ui:composition>
+
+            <!--Names of taxonomy entry-->
+            <!--********************************************************************************-->
+            <p:panel
+                rendered="#{taxonomyBean.renderController.isNamesVisible()}"
+                styleClass="taxonomyInfos taxonomy-name-table"
+                header="#{msgs.taxonomy_label_names}">
+
+                <p:dataTable
+                    id="materialNameTable"
+                    styleClass="materialNameTableClass"
+                    value="#{taxonomyBean.nameController.names}"
+                    var="mName"
+                    >
+
+
+                    <!--Names-->
+                    <!--********************************************************************************-->
+                    <p:column headerText="#{msgs.taxonomy_names_panel_title}">
+
+                        <!--Inputfield Life-->
+                        <!--********************************************************************************-->
+                        <p:inputText
+                            value="#{mName.value}"
+                            disabled="#{!taxonomyBean.renderController.isNameEditable()}"
+                            placeholder="#{msgs.materialCreation_panelNames_placeHolder}"
+                            onkeypress="if (event.keyCode === 13) {
+                                        return false;
+                                    }">
+                            <f:converter converterId="InputConverter" />
+                        </p:inputText>
+                    </p:column>
+
+
+                    <!--Language-->
+                    <!--********************************************************************************-->
+                    <p:column headerText="#{msgs.materialCreation_panelNames_tableHeader_language}">
+
+                        <!--En-->
+                        <!--********************************************************************************-->
+                        <p:selectOneMenu
+                            value="#{mName.language}"
+                            disabled="#{!taxonomyBean.renderController.isNameEditable()}">
+                            <f:selectItems
+                                value="#{taxonomyBean.nameController.getPossibleLanguages()}"/>
+                        </p:selectOneMenu>
+                    </p:column>
+
+                    <!--Actions-->
+                    <!--********************************************************************************-->
+                    <p:column headerText="#{msgs.materialCreation_panelNames_tableHeader_action}">
+
+                        <p:commandButton style="margin-bottom: 0.5rem;"
+                                         icon="fa fa-angle-double-up "
+                                         id="btn11"
+                                         ajax="true"
+                                         disabled="#{!taxonomyBean.renderController.isMaterialNameOperationEnabled(mName,'HIGHEST')}"
+                                         process="@(.taxonomyInfos)"
+                                         update="@(.taxonomyInfos)"
+                                         type="submit"
+                                         action="#{taxonomyBean.nameController.swapPosition(mName, 'HIGHEST')}"/>
+
+                        <p:commandButton style="margin: 0.5rem;"
+                                         icon="fa fa-angle-up"
+                                         id="btn12"
+                                         ajax="true"
+                                         disabled="#{!taxonomyBean.renderController.isMaterialNameOperationEnabled(mName,'HIGHER')}"
+                                         process="@(.taxonomyInfos)"
+                                         update="@(.taxonomyInfos)"
+                                         type="submit"
+                                         action="#{taxonomyBean.nameController.swapPosition(mName, 'HIGHER')}">
+                            <p:tooltip for="btn12" value="#{msgs.materialCreation_panelNames_tooltip_higher}" position="top"/>
+                        </p:commandButton>
+
+                        <p:commandButton style="margin-bottom: 0.5rem;"
+                                         icon="fa fa-angle-down "
+                                         id="btn13"
+                                         ajax="true"
+                                         disabled="#{!taxonomyBean.renderController.isMaterialNameOperationEnabled(mName,'LOWER')}"
+                                         process="@(.taxonomyInfos)"
+                                         update="@(.taxonomyInfos)"
+                                         type="submit"
+                                         action="#{taxonomyBean.nameController.swapPosition(mName, 'LOWER')}">
+                            <p:tooltip for="btn13" value="#{msgs.materialCreation_panelNames_tooltip_lower}" position="top"/>
+                        </p:commandButton>
+
+                        <br/>
+
+                        <p:commandButton style="padding: 0 4px;"
+                                         disabled="#{!taxonomyBean.renderController.isMaterialNameOperationEnabled(mName,'LOWEST')}"
+                                         icon="fa fa-angle-double-down"
+                                         id="btn14"
+                                         ajax="true"
+                                         update="@(.taxonomyInfos)"
+                                         process="@(.taxonomyInfos)"
+                                         type="submit"
+                                         action="#{taxonomyBean.nameController.swapPosition(mName, 'LOWEST')}">
+                            <p:tooltip for="btn14" value="#{msgs.materialCreation_panelNames_tooltip_lowestRank}" position="bottom"/>
+                        </p:commandButton>
+
+
+                        <p:commandButton style="margin: 0 0.5rem;"
+                                         disabled="#{!taxonomyBean.renderController.isNameEditable()}"
+                                         icon="pi pi-trash"
+                                         styleClass="ui-button-danger"
+                                         id="btn15"
+                                         ajax="true"
+                                         process="@(.taxonomyInfos)"
+                                         update="@(.taxonomyInfos)"
+                                         type="submit"
+                                         action="#{taxonomyBean.nameController.removeName(mName)}">
+                            <p:tooltip for="btn15" value="#{msgs.materialCreation_panelNames_tooltip_delete}" position="bottom"/>
+                        </p:commandButton>
+
+
+                        <p:commandButton style="padding: 0 4px;"
+                                         icon="fa fa-plus"
+                                         id="btn16"
+                                         disabled="#{!taxonomyBean.renderController.isNameEditable()}"
+                                         ajax="true"
+                                         styleClass="ui-button-danger"
+                                         process="@form"
+                                         update="@(.taxonomyInfos)"
+                                         type="submit"
+                                         action="#{taxonomyBean.nameController.addNewName()}">
+                            <p:tooltip for="btn16" value="#{msgs.materialCreation_panelNames_tooltip_add}" position="bottom"/>
+                        </p:commandButton>
+
+
+                    </p:column>
+                </p:dataTable>
+            </p:panel>
+        </ui:composition>
+    </h:body>
+</html>

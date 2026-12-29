@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<!--
+  
+  Cloud Resource & Information Management System (CRIMSy)
+  Copyright 2020 Leibniz-Institut f. Pflanzenbiochemie
+  
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+  
+      http://www.apache.org/licenses/LICENSE-2.0
+  
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+  
+-->
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:ui="http://java.sun.com/jsf/facelets">
+
+    <h:head>
+        <title>CRIMSy</title>
+        <ui:include src="/WEB-INF/templates/head.xhtml" />
+
+        <h:outputStylesheet name="css/datatables/datatables.min.css" target="body" position="first"/>
+        <h:outputScript name="js/datatables/datatables.min.js" target="body" position="first"/>
+        <h:outputStylesheet name="css/fontawsome/font-awesome.min.css" target="head"/>
+        <h:outputScript name="faces.js" library="jakarta.faces" target="head"/>
+        <h:outputStylesheet name="css/bootstrap-select.css" position="last"/>
+        <h:outputStylesheet name="css/lbac.css" position="last"/>
+        <h:outputStylesheet name="css/experiment.css"/>
+        <h:outputStylesheet name="css/taxonomy.css"/>
+        <h:outputStylesheet name="css/container.css"/>
+        <h:outputStylesheet name="css/itemEdit.css"/>
+        <h:outputStylesheet name="css/project.css"/>
+        <h:outputStylesheet name="css/itemOverview.css"/>
+        <h:outputStylesheet name="css/materialsOverview.css"/>
+        <h:outputStylesheet name="css/collections.css"/>
+        <h:outputStylesheet name="css/materialEdit.css"/>
+        <h:outputStylesheet name="css/sequenceSearch.css"/>
+        <h:outputStylesheet name="css/main-search-panel.css"/>
+        <h:outputScript name="js/lbac_helper.js"/>
+        <h:outputScript name="js/colorCloudTerms.js"/>     
+        
+        
+        
+        <h:outputStylesheet name="css/modal/fileUploadModal.css"/>
+
+    </h:head>
+    <h:body>
+
+
+
+        <p:growl
+            styleClass="growlMessages"
+            id="growlMsg"
+            globalOnly="true"
+            placementFrom="bottom"
+            show-detail="true" 
+            show-summary="false"
+            allowDismiss="true"
+            delay="10000"
+            escape="true"/>
+
+        <ui:insert name="navigation">
+            <ui:include src="/WEB-INF/templates/navigation.xhtml"/>
+        </ui:insert>
+
+        <p:panel class="simplesearch" style="margin: 0  auto;">
+            <ui:insert name="content">
+                <ui:include src="#{navigator.nextPage}"/>
+            </ui:insert>
+
+        </p:panel>
+        <ui:insert name="footer">
+            <ui:include src="/WEB-INF/templates/footer.xhtml"/>
+        </ui:insert>
+
+    </h:body>
+</html>

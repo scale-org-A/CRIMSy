@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Leibniz Bioactives Cloud
+Copyright 2019 Leibniz-Institut f. Pflanzenbiochemie
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <h:body>
+        <h:form id="containerTableId">
+            <p:dataTable
+                styleClass="containerDataTable"
+                value="#{containerOverviewBean.readableContainer}"
+                var="container"
+                >
+
+                <p:column headerText="#{msgs.container_table_title_id}">
+
+                    <h:outputText
+                        value="#{container.id}"/>
+
+                </p:column>
+
+                <p:column headerText="#{msgs.container_table_title_label}">
+                    <h:outputText
+                        value="#{container.label}"/>
+                </p:column>
+
+                <p:column headerText="#{msgs.container_table_title_type}">
+                    <h:outputText
+                        value="#{container.type.getLocalizedName()}"/>
+                </p:column>
+
+                <p:column headerText="#{msgs.container_table_title_location}">
+                    <h:outputText
+                        escape="false"
+                        value="#{container.getLocation(true,true)}">
+                        <f:converter converterId="RichTextConverter"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column headerText="#{msgs.container_table_title_project}">
+                    <h:outputText
+                        value="#{containerOverviewBean.getProjectName(container)}"/>
+                </p:column>
+
+                <p:column headerText="#{msgs.container_table_title_gmosafetylevel}">
+                    <h:outputText
+                        value="#{container.getGmoSafetyLevel()}"/>
+                </p:column>
+
+                <p:column headerText="#{msgs.container_table_title_firearea}">
+                    <h:outputText
+                        value="#{container.getFireArea()}"/>
+                </p:column>
+
+                <p:column headerText="#{msgs.container_table_title_tools}">
+
+                    <p:commandButton
+                        icon="pi pi-pencil"
+                        type="submit"
+                        styleClass="ui-button-success"
+                        title="#{msgs.container_table_tooltip_edit}"
+                        update="
+                        editForm:editNameInputField
+                        @(.nameInputFieldClass)
+                        @(.containerTopRow)
+                        @(.containerEdit)
+                        @(.containerEditModal)"
+                        action="#{containerOverviewBean.actionContainerEdit(container)}"
+                        oncomplete="PF('dlgcontainerEdit').show();"/>
+
+                    <p:commandButton 
+                                     styleClass="ui-button-danger"
+                                     icon="pi pi-ban"
+                                     type="submit"
+                                     ajax="true"
+                                     title="#{msgs.container_table_tooltip_deactivate}"
+                                     update="
+                                     containerOverviewId
+                                     editForm
+                                     searchMaskForm
+                                     containerTableId
+                                     @(.containerDataTable)
+                                     @(.containerEditModal)"
+                                     action="#{containerOverviewBean.actionContainerDeactivate(container)}"/>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </h:body>
+</html>
